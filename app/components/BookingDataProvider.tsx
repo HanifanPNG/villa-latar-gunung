@@ -64,16 +64,28 @@ export function BookingDataProvider({ children }: { children: ReactNode }) {
           signal: controller.signal,
         });
         if (!response.ok) {
-          throw new Error(`HTTP ${response.status}`);
+          // HTTP non-2xx: jaringan/error server -> state error tanpa console.error
+          setState({ status: "error", events: [] });
+          return;
         }
         const data: unknown = await response.json();
-        if (!isBookingResponse(data) || !data.ok) {
-          throw new Error("Respons booking tidak valid");
+        // Validasi bentuk respons
+        if (!isBookingResponse(data)) {
+          // Bentuk respons tidak valid (bukan { ok: boolean, events: BookingEvent[] })
+          setState({ status: "error", events: [] });
+          return;
         }
-        setState({ status: "ready", events: data.events });
-      } catch (error) {
+        // Bentuk valid: { ok: boolean, events: BookingEvent[] }
+        if (data.ok) {
+          setState({ status: "ready", events: data.events });
+        } else {
+          // ok: false adalah fallback yang sah (mis. Google Calendar gagal dibaca)
+          // Masuk ke state error tanpa throw dan tanpa console.error
+          setState({ status: "error", events: [] });
+        }
+      } catch {
         if (controller.signal.aborted) return;
-        console.error("Gagal memuat ketersediaan:", error);
+        // Error jaringan, JSON rusak, atau error tak terduga -> state error tanpa console.error
         setState({ status: "error", events: [] });
       }
     }
