@@ -3,6 +3,7 @@ import test from "node:test";
 import type { BookingEvent } from "../../lib/types.ts";
 import {
   addDays,
+  findNearestPromo,
   getCalendarDays,
   getNightInfo,
   getStayNights,
@@ -72,6 +73,38 @@ test("builds a Monday-first six-week calendar grid", () => {
   assert.equal(days.length, 42);
   assert.equal(days[0], "2026-12-28");
   assert.equal(days[41], "2027-02-07");
+});
+
+test("finds the nearest selectable promo within the 30-day window", () => {
+  assert.deepEqual(findNearestPromo("2027-01-04", events), {
+    date: "2027-01-05",
+    discount: 20,
+  });
+  assert.deepEqual(findNearestPromo("2027-01-05", events), {
+    date: "2027-01-05",
+    discount: 20,
+  });
+  assert.deepEqual(findNearestPromo("2027-01-06", events), {
+    date: "2027-01-06",
+    discount: 20,
+  });
+  // No promo after the event ends.
+  assert.equal(findNearestPromo("2027-01-07", events), null);
+  // Beyond 30 days from today the promo is no longer advertised.
+  assert.equal(
+    findNearestPromo("2027-01-01", [
+      { start: "2027-02-05", end: "2027-02-05", status: "promo", discount: 20 },
+    ]),
+    null,
+  );
+  // A promo covered by Terisi is not an available promo night.
+  assert.equal(
+    findNearestPromo("2027-01-05", [
+      { start: "2027-01-05", end: "2027-01-05", status: "promo", discount: 20 },
+      { start: "2027-01-05", end: "2027-01-05", status: "terisi", discount: 0 },
+    ]),
+    null,
+  );
 });
 
 test("uses Asia/Jakarta date boundaries and calendar arithmetic across months", () => {
