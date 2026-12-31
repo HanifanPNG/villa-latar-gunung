@@ -1,6 +1,9 @@
+import { GallerySection } from "./components/GallerySection";
 import { NAV_ITEMS, SITE_CONFIG } from "./site-config";
 
 export default function Home() {
+  const remainingNavItems = NAV_ITEMS.filter((item) => item.href !== "#galeri");
+
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-8 sm:px-6 sm:py-12">
       <section
@@ -26,7 +29,9 @@ export default function Home() {
         </div>
       </section>
 
-      {NAV_ITEMS.map((item) => (
+      <GallerySection />
+
+      {remainingNavItems.map((item) => (
         <section
           key={item.href}
           id={item.href.slice(1)}
