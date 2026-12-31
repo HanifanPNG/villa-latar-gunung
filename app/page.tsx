@@ -1,4 +1,5 @@
 
+import { BookingSection } from "./components/BookingSection";
 import { FacilitiesSection } from "./components/FacilitiesSection";
 import { FaqSection } from "./components/FaqSection";
 import { HeroSection } from "./components/HeroSection";
@@ -7,11 +8,10 @@ import { PricingPromoSection } from "./components/PricingPromoSection";
 import { ReviewsSection } from "./components/ReviewsSection";
 import { RoomsSection } from "./components/RoomsSection";
 import { NAV_ITEMS } from "./site-config";
+import { mockBooking } from "../lib/mock";
 
 
 export default function Home() {
-  const remainingNavItems = NAV_ITEMS.filter((item) => item.href !== "#galeri");
-
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-8 sm:px-6 sm:py-12">
       <HeroSection />
@@ -33,18 +33,8 @@ export default function Home() {
         if (item.href === "#booking") {
           return (
             <div key={item.href} className="flex flex-col gap-8">
+              <BookingSection events={mockBooking.events} />
               <ReviewsSection />
-              <section
-                id="booking"
-                className="scroll-mt-20 rounded-2xl border border-stone-200/80 bg-white/80 p-6 sm:p-8"
-              >
-                <h2 className="text-xl font-semibold text-stone-900">
-                  {item.label}
-                </h2>
-                <p className="mt-2 text-sm text-stone-600">
-                  Bagian {item.label} akan diisi pada tahap fitur berikutnya.
-                </p>
-              </section>
             </div>
           );
         }
