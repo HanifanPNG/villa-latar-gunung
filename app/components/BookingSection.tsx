@@ -1,14 +1,10 @@
 "use client";
 
-import {
-  useMemo,
-  useState,
-  useSyncExternalStore,
-  type FormEvent,
-} from "react";
+import { useMemo, useState, type FormEvent } from "react";
 import { hitungHarga } from "../../lib/price";
 import type { BookingEvent } from "../../lib/types";
 import { getWhatsAppUrl, SITE_CONFIG } from "../site-config";
+import { useBookingData } from "./BookingDataProvider";
 import {
   addDays,
   formatDisplayDate,
@@ -17,9 +13,9 @@ import {
   getStayNights,
   isRangeAvailable,
   parseYmd,
-  todayYmd,
 } from "./booking-utils";
 import { EXAMPLE_NIGHTLY_RATES, formatRupiah } from "./pricing-placeholder";
+import { useTodayJakarta } from "./use-today";
 
 const WEEKDAY_LABELS = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"] as const;
 const MONTH_LABELS = [
@@ -60,30 +56,15 @@ function initialVisibleMonth(events: readonly BookingEvent[], today: string) {
   }
 }
 
-function subscribeToday() {
-  return () => {};
-}
+export function BookingSection() {
+  const { status, events } = useBookingData();
+  const today = useTodayJakarta();
 
-function getTodaySnapshot(): string | null {
-  return todayYmd();
-}
+  if (status === "error") {
+    return <BookingFallback />;
+  }
 
-function getServerTodaySnapshot(): string | null {
-  return null;
-}
-
-export function BookingSection({
-  events,
-}: {
-  events: readonly BookingEvent[];
-}) {
-  const today = useSyncExternalStore(
-    subscribeToday,
-    getTodaySnapshot,
-    getServerTodaySnapshot,
-  );
-
-  if (!today) {
+  if (status === "loading" || !today) {
     return (
       <section
         id="booking"
@@ -109,6 +90,79 @@ export function BookingSection({
   }
 
   return <BookingContent events={events} today={today} />;
+}
+
+function BookingFallback() {
+  const whatsappUrl = getWhatsAppUrl();
+
+  return (
+    <section
+      id="booking"
+      aria-labelledby="booking-title"
+      className="scroll-mt-20 rounded-3xl border border-stone-200/90 bg-white p-6 shadow-xs sm:p-10"
+    >
+      <div className="space-y-2 border-b border-stone-200 pb-6">
+        <p className="text-xs font-semibold tracking-wider text-emerald-800 uppercase">
+          Ketersediaan &amp; Pemesanan
+        </p>
+        <h2
+          id="booking-title"
+          className="text-2xl font-semibold tracking-tight text-stone-900 sm:text-3xl"
+        >
+          Booking &amp; Kalender
+        </h2>
+      </div>
+
+      <div
+        role="alert"
+        className="mt-6 rounded-2xl border border-amber-200 bg-amber-50/80 p-5 sm:p-6"
+      >
+        <h3 className="text-base font-semibold text-amber-950">
+          Ketersediaan belum dapat dimuat
+        </h3>
+        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-amber-950/85">
+          Status kalender sedang tidak tersedia. Kami tidak menampilkan tanggal
+          sebagai kosong agar tidak menyesatkan. Silakan cek ketersediaan
+          langsung via WhatsApp; perkiraan harga memakai tarif normal.
+        </p>
+
+        <dl className="mt-4 grid gap-2 text-sm sm:grid-cols-2">
+          <div className="rounded-xl border border-amber-200 bg-white px-4 py-3">
+            <dt className="text-xs font-medium text-stone-500">
+              Tarif normal hari biasa
+            </dt>
+            <dd className="mt-0.5 font-semibold text-stone-900">
+              {formatRupiah(EXAMPLE_NIGHTLY_RATES.weekday)} / malam
+            </dd>
+          </div>
+          <div className="rounded-xl border border-amber-200 bg-white px-4 py-3">
+            <dt className="text-xs font-medium text-stone-500">
+              Tarif normal akhir pekan
+            </dt>
+            <dd className="mt-0.5 font-semibold text-stone-900">
+              {formatRupiah(EXAMPLE_NIGHTLY_RATES.weekend)} / malam
+            </dd>
+          </div>
+        </dl>
+
+        {whatsappUrl ? (
+          <a
+            href={whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-4 inline-flex items-center justify-center rounded-full bg-[#15803D] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#166534] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-950"
+          >
+            Cek Ketersediaan via WhatsApp
+          </a>
+        ) : (
+          <p className="mt-4 text-sm text-amber-900">
+            Nomor WhatsApp resmi belum dikonfigurasi. Silakan hubungi pemilik
+            villa melalui kontak yang tersedia.
+          </p>
+        )}
+      </div>
+    </section>
+  );
 }
 
 function BookingContent({
@@ -345,7 +399,7 @@ function BookingContent({
         </div>
 
         <span className="inline-flex w-fit items-center rounded-full bg-stone-100 px-3 py-1 text-xs font-semibold text-stone-700 ring-1 ring-stone-300/80">
-          Data Contoh
+          Status Kalender
         </span>
       </div>
 
@@ -353,10 +407,10 @@ function BookingContent({
         role="note"
         className="mt-6 rounded-2xl border border-stone-200 bg-[#FAF8F5] px-4 py-3.5 text-sm text-stone-700"
       >
-        <span className="font-semibold text-stone-900">Catatan:</span>{" "}
-        Ketersediaan, tarif, dan kapasitas tamu di bawah ini masih data contoh
-        sementara. Tanggal dianggap pasti setelah dikonfirmasi admin dan DP
-        dibayar.
+        <span className="font-semibold text-stone-900">Catatan:</span> Status
+        ketersediaan diambil dari kalender pemilik. Tarif dan kapasitas tamu
+        masih data contoh sementara. Tanggal dianggap pasti setelah
+        dikonfirmasi admin dan DP dibayar.
       </div>
 
       <div className="mt-6 grid gap-8 lg:grid-cols-12 lg:gap-10">

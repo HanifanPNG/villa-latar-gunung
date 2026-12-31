@@ -1,9 +1,13 @@
-import { SITE_CONFIG } from "../site-config";
+"use client";
+
+import { getWhatsAppUrl, SITE_CONFIG } from "../site-config";
+import { useBookingData } from "./BookingDataProvider";
+import { findNearestPromo, formatDisplayDate, parseYmd } from "./booking-utils";
 import {
   EXAMPLE_NIGHTLY_RATES,
-  EXAMPLE_PROMO,
   formatRupiah,
 } from "./pricing-placeholder";
+import { useTodayJakarta } from "./use-today";
 
 const HERO_HIGHLIGHTS = [
   "Sewa satu rumah penuh (privat)",
@@ -12,10 +16,31 @@ const HERO_HIGHLIGHTS = [
 ] as const;
 
 export function HeroSection() {
-  const discountedWeekday = Math.round(
-    (EXAMPLE_NIGHTLY_RATES.weekday * (100 - EXAMPLE_PROMO.discountPercent)) /
-      100
-  );
+  const { status, events } = useBookingData();
+  const today = useTodayJakarta();
+  const whatsappUrl = getWhatsAppUrl();
+
+  const promo =
+    status === "ready" && today ? findNearestPromo(today, events) : null;
+
+  let promoRate: { baseRate: number; discountedRate: number } | null = null;
+  if (promo) {
+    try {
+      const day = parseYmd(promo.date).getUTCDay();
+      const baseRate =
+        day === 0 || day === 6
+          ? EXAMPLE_NIGHTLY_RATES.weekend
+          : EXAMPLE_NIGHTLY_RATES.weekday;
+      promoRate = {
+        baseRate,
+        discountedRate: Math.round(
+          (baseRate * (100 - promo.discount)) / 100,
+        ),
+      };
+    } catch {
+      promoRate = null;
+    }
+  }
 
   return (
     <section
@@ -43,10 +68,18 @@ export function HeroSection() {
               {SITE_CONFIG.locationShort}
             </span>
 
-            <span className="inline-flex items-center rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-900 ring-1 ring-amber-200">
-              {EXAMPLE_PROMO.badgeLabel} &middot; Diskon Contoh{" "}
-              {EXAMPLE_PROMO.discountPercent}%
-            </span>
+            {promo && (
+              <span className="inline-flex items-center rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-900 ring-1 ring-amber-200">
+                Promo {promo.discount}% &middot;{" "}
+                {formatDisplayDate(promo.date)}
+              </span>
+            )}
+
+            {status === "error" && (
+              <span className="inline-flex items-center rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-900 ring-1 ring-amber-200">
+                Ketersediaan via WhatsApp
+              </span>
+            )}
           </div>
 
           <div className="space-y-3">
@@ -90,12 +123,23 @@ export function HeroSection() {
           </ul>
 
           <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center">
-            <a
-              href="#booking"
-              className="inline-flex items-center justify-center rounded-full bg-emerald-900 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-900"
-            >
-              Cek Ketersediaan
-            </a>
+            {status === "error" ? (
+              <a
+                href={whatsappUrl ?? "#booking"}
+                target={whatsappUrl ? "_blank" : undefined}
+                rel={whatsappUrl ? "noopener noreferrer" : undefined}
+                className="inline-flex items-center justify-center rounded-full bg-emerald-900 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-900"
+              >
+                Cek Ketersediaan via WhatsApp
+              </a>
+            ) : (
+              <a
+                href="#booking"
+                className="inline-flex items-center justify-center rounded-full bg-emerald-900 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-900"
+              >
+                Cek Ketersediaan
+              </a>
+            )}
             <a
               href="#harga"
               className="inline-flex items-center justify-center rounded-full border border-stone-300 bg-white px-6 py-3 text-sm font-semibold text-stone-800 transition-colors hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800"
@@ -138,27 +182,50 @@ export function HeroSection() {
               </p>
             </div>
 
-            <div className="rounded-xl border border-amber-200 bg-amber-50/80 p-3.5">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold text-amber-950">
-                  {EXAMPLE_PROMO.title}
-                </span>
-                <span className="rounded-full bg-amber-900 px-2 py-0.5 text-xs font-semibold text-white">
-                  -{EXAMPLE_PROMO.discountPercent}%
-                </span>
+            {promo && promoRate ? (
+              <div className="rounded-xl border border-amber-200 bg-amber-50/80 p-3.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-amber-950">
+                    Promo {promo.discount}%
+                  </span>
+                  <span className="rounded-full bg-amber-900 px-2 py-0.5 text-xs font-semibold text-white">
+                    -{promo.discount}%
+                  </span>
+                </div>
+                <p className="mt-1.5 text-xs leading-relaxed text-amber-900">
+                  Tanggal promo terdekat:{" "}
+                  <span className="font-semibold">
+                    {formatDisplayDate(promo.date)}
+                  </span>
+                </p>
+                <div className="mt-1.5 flex flex-wrap items-baseline gap-2">
+                  <span className="text-xs text-amber-900/70 line-through">
+                    {formatRupiah(promoRate.baseRate)}
+                  </span>
+                  <span className="text-base font-bold text-emerald-900">
+                    {formatRupiah(promoRate.discountedRate)}
+                  </span>
+                  <span className="text-xs text-amber-900">/ malam</span>
+                </div>
               </div>
-              <p className="mt-1.5 text-xs leading-relaxed text-amber-900">
-                Contoh setelah diskon promo:{" "}
-                <span className="font-semibold">
-                  {formatRupiah(discountedWeekday)}
-                </span>{" "}
-                / malam pada tanggal promo aktif.
-              </p>
-            </div>
+            ) : status === "ready" ? (
+              <div className="rounded-xl border border-stone-200 bg-white p-3.5 text-xs leading-relaxed text-stone-600">
+                Belum ada promo dalam 30 hari ke depan. Harga normal berlaku.
+              </div>
+            ) : status === "error" ? (
+              <div className="rounded-xl border border-amber-200 bg-amber-50/80 p-3.5 text-xs leading-relaxed text-amber-900">
+                Status promo belum dapat dimuat. Harga yang ditampilkan adalah
+                harga normal; cek ketersediaan via WhatsApp.
+              </div>
+            ) : (
+              <div className="rounded-xl border border-stone-200 bg-white p-3.5 text-xs text-stone-600">
+                Memuat info promo…
+              </div>
+            )}
 
             <p className="text-xs leading-relaxed text-stone-500">
-              Nominal tarif dan ketentuan promo di atas adalah data contoh
-              sementara dan masih menunggu konfirmasi resmi dari pemilik.
+              Nominal tarif di atas adalah data contoh sementara dan masih
+              menunggu konfirmasi resmi dari pemilik.
             </p>
           </div>
         </aside>

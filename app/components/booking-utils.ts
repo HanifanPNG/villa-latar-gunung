@@ -141,6 +141,31 @@ export function isRangeAvailable(
   }
 }
 
+export const PROMO_LOOKAHEAD_DAYS = 30;
+
+/**
+ * Find the nearest night within the lookahead window that is a selectable
+ * promo night (not covered by Terisi or Pending).
+ */
+export function findNearestPromo(
+  today: string,
+  events: readonly BookingEvent[],
+  windowDays: number = PROMO_LOOKAHEAD_DAYS,
+): { date: string; discount: number } | null {
+  try {
+    for (let offset = 0; offset < windowDays; offset += 1) {
+      const date = addDays(today, offset);
+      const info = getNightInfo(date, events);
+      if (info.status === "promo") {
+        return { date, discount: info.discount };
+      }
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
 /** 42 calendar days (6 weeks), Monday first, covering the given month. */
 export function getCalendarDays(year: number, monthIndex: number): string[] {
   const first = new Date(Date.UTC(year, monthIndex, 1));

@@ -1,4 +1,5 @@
 
+import { BookingDataProvider } from "./components/BookingDataProvider";
 import { BookingSection } from "./components/BookingSection";
 import { FacilitiesSection } from "./components/FacilitiesSection";
 import { FaqSection } from "./components/FaqSection";
@@ -8,13 +9,13 @@ import { PricingPromoSection } from "./components/PricingPromoSection";
 import { ReviewsSection } from "./components/ReviewsSection";
 import { RoomsSection } from "./components/RoomsSection";
 import { NAV_ITEMS } from "./site-config";
-import { mockBooking } from "../lib/mock";
 
 
 export default function Home() {
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-8 sm:px-6 sm:py-12">
-      <HeroSection />
+    <BookingDataProvider>
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-8 sm:px-6 sm:py-12">
+        <HeroSection />
 
       {NAV_ITEMS.map((item) => {
         if (item.href === "#fasilitas") {
@@ -33,7 +34,7 @@ export default function Home() {
         if (item.href === "#booking") {
           return (
             <div key={item.href} className="flex flex-col gap-8">
-              <BookingSection events={mockBooking.events} />
+              <BookingSection />
               <ReviewsSection />
             </div>
           );
@@ -63,6 +64,7 @@ export default function Home() {
           </section>
         );
       })}
-    </div>
+      </div>
+    </BookingDataProvider>
   );
 }
