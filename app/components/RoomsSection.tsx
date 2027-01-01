@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { ROOM_INFO_LIST, ROOM_SUMMARY } from "./info-data";
 
 export function RoomsSection() {
@@ -58,24 +59,14 @@ export function RoomsSection() {
             key={room.id}
             className="flex flex-col overflow-hidden rounded-2xl border border-stone-200 bg-[#FAF8F5]"
           >
-            <div className="flex aspect-[16/10] flex-col items-center justify-center border-b border-stone-200 bg-gradient-to-br from-stone-100 to-emerald-50/60 px-4 text-center">
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.6"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="h-8 w-8 text-emerald-900/70"
-              >
-                <path d="M3 18v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5" />
-                <path d="M5 11V7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v4" />
-                <path d="M3 16h18" />
-              </svg>
-              <span className="mt-2 text-xs font-medium text-stone-600">
-                Placeholder foto {room.name.toLowerCase()}
-              </span>
+            <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-stone-200 bg-stone-100">
+              <Image
+                src={room.imageSrc}
+                alt={room.imageAlt}
+                fill
+                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                className="object-cover object-center"
+              />
             </div>
 
             <div className="flex flex-1 flex-col gap-2 p-4">

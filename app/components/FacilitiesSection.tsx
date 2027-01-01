@@ -1,4 +1,9 @@
-import { LISTING_FACILITIES, type FacilityItem } from "./info-data";
+import Image from "next/image";
+import {
+  FACILITY_HIGHLIGHTS,
+  LISTING_FACILITIES,
+  type FacilityItem,
+} from "./info-data";
 
 function FacilityIcon({ icon }: { icon: FacilityItem["icon"] }) {
   const props = {
@@ -138,6 +143,28 @@ export function FacilitiesSection() {
         <span className="font-semibold text-stone-900">Catatan:</span> Daftar di
         bawah adalah draf awal dari listing online. Ketersediaan tiap fasilitas
         akan dikonfirmasi ulang bersama pemilik villa.
+      </div>
+
+      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {FACILITY_HIGHLIGHTS.map((highlight) => (
+          <figure
+            key={highlight.id}
+            className="overflow-hidden rounded-2xl border border-stone-200 bg-[#FAF8F5]"
+          >
+            <div className="relative aspect-[16/10] w-full overflow-hidden bg-stone-100">
+              <Image
+                src={highlight.imageSrc}
+                alt={highlight.imageAlt}
+                fill
+                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                className="object-cover object-center"
+              />
+            </div>
+            <figcaption className="px-4 py-3 text-sm font-semibold text-stone-900">
+              {highlight.title}
+            </figcaption>
+          </figure>
+        ))}
       </div>
 
       <ul

@@ -14,11 +14,20 @@ export interface FacilityItem {
     | "breakfast";
 }
 
+export interface FacilityHighlight {
+  id: string;
+  title: string;
+  imageSrc: string;
+  imageAlt: string;
+}
+
 export interface RoomInfoItem {
   id: string;
   name: string;
   bedType: string;
   facilities: string;
+  imageSrc: string;
+  imageAlt: string;
 }
 
 export interface ReviewItem {
@@ -54,12 +63,76 @@ export const LISTING_FACILITIES: readonly FacilityItem[] = [
   { id: "breakfast", name: "Sarapan", icon: "breakfast" },
 ];
 
+export const FACILITY_HIGHLIGHTS: readonly FacilityHighlight[] = [
+  {
+    id: "pool",
+    title: "Kolam Renang & Taman",
+    imageSrc: "/images/panorama.jpg",
+    imageAlt:
+      "Kolam renang persegi panjang di halaman rumput hijau yang dikelilingi tanaman tropis dan teras duduk",
+  },
+  {
+    id: "kitchen",
+    title: "Dapur & Meja Bar",
+    imageSrc: "/images/dapur.jpg",
+    imageAlt:
+      "Dapur berlemari kayu dengan kompor tanam, kulkas, wastafel, dan kursi bar rotan",
+  },
+  {
+    id: "living",
+    title: "Ruang Keluarga",
+    imageSrc: "/images/fas-keluarga.jpg",
+    imageAlt:
+      "Ruang keluarga bernuansa hangat dengan sofa krem, meja bundar batu alam, dan pencahayaan plafon",
+  },
+  {
+    id: "parking",
+    title: "Area Parkir",
+    imageSrc: "/images/fas-parkir.jpg",
+    imageAlt:
+      "Area parkir kendaraan di halaman berpaving dengan pepohonan palem dan bangunan beratap genteng",
+  },
+];
+
 export const ROOM_SUMMARY = {
   bedroomCount: "6 kamar tidur (data listing, perlu dikonfirmasi)",
   bathroomCount: "6 kamar mandi (data listing, perlu dikonfirmasi)",
   maxCapacity: "Menunggu konfirmasi pemilik",
   extraGuestFee: "Menunggu konfirmasi pemilik",
 } as const;
+
+const ROOM_ASSET_PRESETS: readonly { imageSrc: string; imageAlt: string }[] = [
+  {
+    imageSrc: "/images/kamar.jpg",
+    imageAlt:
+      "Kamar tidur luas dengan dua tempat tidur berkelambu putih, kipas angin plafon, dan meja rias",
+  },
+  {
+    imageSrc: "/images/kamar-2.jpg",
+    imageAlt:
+      "Kamar tidur berlantai kayu dengan ranjang kayu, lampu meja, dan jendela kisi-kisi menghadap taman hijau",
+  },
+  {
+    imageSrc: "/images/fas-kamar.jpg",
+    imageAlt:
+      "Sudut kamar tidur bernuansa terang dengan jendela kaca besar berkisi kayu dan cahaya alami",
+  },
+  {
+    imageSrc: "/images/kamar-mandi.jpg",
+    imageAlt:
+      "Bak mandi putih berdiri bebas di dek kayu dengan pancuran genggam dan pemandangan terbuka",
+  },
+  {
+    imageSrc: "/images/ruang-tamu.jpg",
+    imageAlt:
+      "Ruang santai berlantai kayu dengan meja kayu utuh, sofa daybed, dan jendela lebar menghadap pepohonan",
+  },
+  {
+    imageSrc: "/images/teras.jpg",
+    imageAlt:
+      "Teras kayu dengan dua kursi rotan dan meja bundar kecil di tepi kolam yang dikelilingi tanaman tropis",
+  },
+];
 
 export const ROOM_INFO_LIST: readonly RoomInfoItem[] = Array.from(
   { length: 6 },
@@ -68,6 +141,8 @@ export const ROOM_INFO_LIST: readonly RoomInfoItem[] = Array.from(
     name: `Kamar Tidur ${index + 1}`,
     bedType: "Menunggu konfirmasi pemilik",
     facilities: "Foto dan fasilitas kamar menunggu konfirmasi pemilik",
+    imageSrc: ROOM_ASSET_PRESETS[index].imageSrc,
+    imageAlt: ROOM_ASSET_PRESETS[index].imageAlt,
   })
 );
 

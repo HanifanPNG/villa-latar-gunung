@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { getWhatsAppUrl, SITE_CONFIG } from "../site-config";
 import { useBookingData } from "./BookingDataProvider";
 import { findNearestPromo, formatDisplayDate, parseYmd } from "./booking-utils";
@@ -48,6 +49,17 @@ export function HeroSection() {
       aria-labelledby="hero-title"
       className="scroll-mt-20 overflow-hidden rounded-3xl border border-stone-200/90 bg-white shadow-xs"
     >
+      <div className="relative aspect-[16/9] max-h-[420px] w-full overflow-hidden border-b border-stone-200/80 bg-stone-100">
+        <Image
+          src="/images/hero-1.jpg"
+          alt="Kolam renang infinity dengan dek kayu, payung taman, kursi santai, dan pemandangan perbukitan hijau saat matahari terbenam"
+          fill
+          priority
+          sizes="(max-width: 1152px) 100vw, 1152px"
+          className="object-cover object-center"
+        />
+      </div>
+
       <div className="grid gap-8 p-6 sm:p-10 lg:grid-cols-12 lg:items-center lg:gap-10 lg:p-12">
         <div className="space-y-6 lg:col-span-7">
           <div className="flex flex-wrap items-center gap-2.5">

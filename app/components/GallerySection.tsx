@@ -42,8 +42,8 @@ export function GallerySection() {
             Galeri
           </h2>
           <p className="mt-1.5 text-sm text-stone-600">
-            Foto area villa dikelompokkan berdasarkan ruangan. Gambar berikut
-            merupakan placeholder sementara sebelum foto asli dipasang.
+            Dokumentasi area villa dikelompokkan berdasarkan ruangan. Klik foto
+            untuk melihat pratinjau ukuran penuh.
           </p>
         </div>
 

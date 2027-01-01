@@ -3,6 +3,7 @@ import { BookingDataProvider } from "./components/BookingDataProvider";
 import { BookingSection } from "./components/BookingSection";
 import { FacilitiesSection } from "./components/FacilitiesSection";
 import { FaqSection } from "./components/FaqSection";
+import { GallerySection } from "./components/GallerySection";
 import { HeroSection } from "./components/HeroSection";
 import { LocationSection } from "./components/LocationSection";
 import { PricingPromoSection } from "./components/PricingPromoSection";
@@ -18,6 +19,10 @@ export default function Home() {
         <HeroSection />
 
       {NAV_ITEMS.map((item) => {
+        if (item.href === "#galeri") {
+          return <GallerySection key={item.href} />;
+        }
+
         if (item.href === "#fasilitas") {
           return (
             <div key={item.href} className="flex flex-col gap-8">

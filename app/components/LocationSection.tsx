@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { SITE_CONFIG } from "../site-config";
 import { NEARBY_PLACES } from "./info-data";
 
@@ -35,8 +36,18 @@ export function LocationSection() {
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-12">
-        <div className="flex flex-col justify-between rounded-2xl border border-dashed border-stone-300 bg-gradient-to-br from-[#FAF8F5] to-emerald-50/50 p-6 lg:col-span-7">
-          <div className="flex flex-col items-center justify-center py-6 text-center">
+        <div className="flex flex-col justify-between gap-5 rounded-2xl border border-dashed border-stone-300 bg-gradient-to-br from-[#FAF8F5] to-emerald-50/50 p-6 lg:col-span-7">
+          <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl border border-stone-200 bg-stone-100">
+            <Image
+              src="/images/sawah.jpg"
+              alt="Hamparan terasering hijau dan pepohonan tropis di kawasan perbukitan sekitar penginapan"
+              fill
+              sizes="(max-width: 1024px) 100vw, 58vw"
+              className="object-cover object-center"
+            />
+          </div>
+
+          <div className="flex flex-col items-center justify-center py-2 text-center">
             <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-900 text-white shadow-xs">
               <svg
                 aria-hidden="true"
