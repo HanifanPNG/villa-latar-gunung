@@ -140,7 +140,7 @@ export const ROOM_INFO_LIST: readonly RoomInfoItem[] = Array.from(
     id: `kamar-${index + 1}`,
     name: `Kamar Tidur ${index + 1}`,
     bedType: "Menunggu konfirmasi pemilik",
-    facilities: "Foto dan fasilitas kamar menunggu konfirmasi pemilik",
+    facilities: "Fasilitas kamar menunggu konfirmasi pemilik",
     imageSrc: ROOM_ASSET_PRESETS[index].imageSrc,
     imageAlt: ROOM_ASSET_PRESETS[index].imageAlt,
   })

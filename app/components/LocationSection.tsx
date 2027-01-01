@@ -64,7 +64,7 @@ export function LocationSection() {
               </svg>
             </span>
             <p className="mt-4 text-base font-semibold text-stone-900">
-              Placeholder Peta Google Maps
+              Peta Lokasi Google Maps
             </p>
             <p className="mt-1.5 max-w-md text-xs leading-relaxed text-stone-600 sm:text-sm">
               Sematkan peta interaktif akan ditambahkan setelah titik koordinat
